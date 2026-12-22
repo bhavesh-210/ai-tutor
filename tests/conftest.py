@@ -9,4 +9,4 @@ os.environ["MIN_SIM"] = "0.2"  # the fake embedder has a different score range
 from pathlib import Path
 
 if not (Path(__file__).parent.parent / "samples" / "Sound.pdf").exists():
-    raise SystemExit("Put the chapter at samples/Sound.pdf first (see README, step 3).")
+    raise SystemExit("Put the chapter at samples/Sound.pdf first (see README, section 1).")

@@ -19,7 +19,7 @@ uvicorn app.main:app
 ```
 
 Save the assignment's [Sound.pdf](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio)
-as `samples/Sound.pdf`, then open http://127.0.0.1:8000. The chapter opens by itself: click a diagram or
+as `samples/Sound.pdf` (create the `samples` folder), then open http://127.0.0.1:8000. The chapter opens by itself: click a diagram or
 type a question. Without that file the page asks for a PDF. API docs are at `/docs`.
 The first answer is slower because Ollama loads the model.
 
