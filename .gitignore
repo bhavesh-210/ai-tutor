@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.DS_Store
+# uploaded chapters and their vectors (data/images.json is kept)
+data/*/
+# the textbook chapter is not ours to republish
+samples/*.pdf
