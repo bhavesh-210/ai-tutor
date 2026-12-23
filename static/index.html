@@ -5,87 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Tutor</title>
 <style>
-  :root { --text: #1e2522; --soft: #5f6b66; --line: #dfe5e2; --accent: #14613f; --error: #a3202b; }
+  :root { --line: 36px; --margin: 92px; --rule: #c8dbf0; --red: #b3262f; --blue: #1c3d91; --pencil: #55606f; --cover: #23406f; }
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; color: var(--text); background: #fff; font: 17px/1.55 system-ui, sans-serif; }
-  h1, h2, p { margin: 0; }
-  button, input, .upload { font: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .column { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  body { margin: 0; height: 100dvh; background: var(--cover); color: var(--blue);
+         font: 600 22px/var(--line) "Bradley Hand", "Segoe Print", "Comic Neue", "Comic Sans MS", cursive; }
+  h1, h2, p { margin: 0; font-size: inherit; font-weight: inherit; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .page { height: 100%; max-width: 1040px; margin: 0 auto; background: #fff; display: flex; flex-direction: column; position: relative; }
+  .page::after { content: ""; position: absolute; inset: 0 auto 0 var(--margin); border-left: 2px solid #e58a90; pointer-events: none; }
 
-  header { border-bottom: 1px solid var(--line); }
-  header .column { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 14px; }
-  h1 { font-size: 19px; font-weight: 650; }
-  #status { flex: 1 1 200px; color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
-  #status.error, .error { color: var(--error); }
-  .upload { color: var(--accent); font-size: 15px; font-weight: 550; cursor: pointer; }
-  .upload:hover { text-decoration: underline; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 24px; padding: 14px 28px 10px calc(var(--margin) + 20px); border-bottom: 5px double var(--red); }
+  h1 { font-size: 30px; }
+  #status { flex: 1 1 200px; color: var(--pencil); overflow-wrap: anywhere; }
+  #status.error, .error { color: var(--red); }
+
+  .upload { cursor: pointer; text-decoration: underline; text-underline-offset: 5px; }
+  .upload:hover { color: var(--red); }
   #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  #file:focus-visible + .upload { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #file:focus-visible + .upload { outline: 3px solid var(--blue); outline-offset: 3px; }
   #file:disabled + .upload { opacity: .5; pointer-events: none; }
 
-  #log { flex: 1; min-height: 0; overflow-y: auto; }
-  #start { padding-block: 44px 30px; }
-  #start h2 { font-size: 27px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
-  #start > p { color: var(--soft); margin-top: 6px; }
-  #samples { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); gap: 24px 20px; margin-top: 28px; }
-  #samples button { padding: 0; border: 0; background: none; color: inherit; text-align: left; font-size: 15px; line-height: 1.4; cursor: pointer; }
-  #samples img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  #samples button:hover img { border-color: var(--accent); }
-  #samples button:hover { color: var(--accent); }
-  #samples button:disabled { opacity: .5; cursor: default; }
-
-  .turn { padding-block: 28px; }
-  .turn + .turn { border-top: 1px solid var(--line); }
+  #log { flex: 1; min-height: 0; overflow-y: auto; background: repeating-linear-gradient(#fff 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) local; }
+  .written { position: relative; top: 5px; padding: var(--line) 28px var(--line) calc(var(--margin) + 20px); }
   .turn:last-child { min-height: 100%; }
-  .turn h2 { font-size: 20px; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
-  .turn p { margin-top: 8px; white-space: pre-wrap; }
-  .turn img { display: block; max-width: 100%; max-height: 330px; margin-top: 16px; border-radius: 6px; }
-  .turn .small { color: var(--soft); font-size: 14px; }
+  .turn + .turn { padding-top: 0; }
+  .written h2 { color: var(--red); overflow-wrap: anywhere; }
+  .written p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .side { position: absolute; left: 0; width: var(--margin); text-align: center; color: var(--red); }
+  .side.ans { color: var(--blue); }
+  .turn img { display: block; width: auto; max-width: 100%; height: calc(var(--line) * 9); object-fit: contain; padding: 8px; background: #fff; border: 1px solid #9fb3cc; margin: calc(var(--line) / 2 - 5px) 0 calc(var(--line) / 2 + 5px); }
+  .written .small { color: var(--pencil); font-size: 18px; }
 
-  #ask { border-top: 1px solid var(--line); }
-  #ask .column { display: flex; gap: 10px; padding-block: 14px; }
-  #q { flex: 1; min-width: 0; padding: 11px 14px; color: inherit; border: 1px solid #aab5b0; border-radius: 6px; background: #fff; }
-  #q::placeholder { color: var(--soft); opacity: 1; }
-  #send { padding: 0 22px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-  #send:hover { background: #0e4b30; }
-  #send:disabled { background: #a9b8b1; cursor: default; }
 
-  @media (max-width: 560px) { #samples { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; } #start { padding-top: 28px; } }
+  #ask { display: flex; align-items: center; border-top: 5px double var(--red); padding: 12px 28px 12px 0; }
+  #next { flex: none; width: var(--margin); text-align: center; color: var(--red); }
+  #q { flex: 1; min-width: 0; margin-left: 20px; padding: 6px 4px; border: 0; border-bottom: 2px solid var(--blue); border-radius: 0; background: none; }
+  #q::placeholder { color: var(--pencil); opacity: 1; }
+  #q:focus-visible { outline: 0; border-bottom-color: var(--red); box-shadow: 0 2px 0 var(--red); }
+  #send { margin-left: 22px; padding: 6px 28px; border: 0; background: var(--blue); color: #fff; cursor: pointer; }
+  #send:hover { background: #142d6e; }
+  #send:disabled { background: #8a99bd; cursor: default; }
+
+  @media (max-width: 640px) {
+    :root { --margin: 50px; }
+    body { font-size: 20px; }
+    header { padding-right: 14px; padding-left: calc(var(--margin) + 12px); }
+    header { column-gap: 12px; } h1 { flex: 1; font-size: 24px; white-space: nowrap; } #status { order: 1; flex-basis: 100%; }
+    .written { padding-right: 14px; padding-left: calc(var(--margin) + 12px); }
+    .turn img { height: calc(var(--line) * 7); }
+    #ask { padding-right: 14px; } #q { margin-left: 12px; } #send { margin-left: 12px; padding: 6px 18px; }
+  }
 </style>
 </head>
 <body>
+<div class="page">
 <header>
-  <div class="column">
-    <h1>AI Tutor</h1>
-    <p id="status" role="status"></p>
+  <h1>AI Tutor</h1>
+  <p id="status" role="status"></p>
+  <div>
     <input type="file" id="file" accept="application/pdf">
-    <label class="upload" for="file">Upload another PDF</label>
+    <label class="upload" for="file">Upload a PDF</label>
   </div>
 </header>
 
 <main id="log" aria-live="polite">
-  <section id="start" class="column">
-    <h2 id="startTitle">Opening the chapter</h2>
-    <p id="startText"></p>
-    <div id="samples"></div>
+  <section id="start" class="written">
+    <h2 id="startTitle">Upload a chapter to begin.</h2>
+    <p id="startText">Choose a PDF with the link at the top, then ask questions about it.</p>
   </section>
 </main>
 
 <form id="ask">
-  <div class="column">
-    <input id="q" maxlength="500" placeholder="Ask about the chapter" aria-label="Your question" autocomplete="off" disabled>
-    <button id="send" disabled>Ask</button>
-  </div>
+  <span id="next" aria-hidden="true">Q1</span>
+  <input id="q" maxlength="500" placeholder="Write a question" aria-label="Your question" autocomplete="off" disabled>
+  <button id="send" disabled>Ask</button>
 </form>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
-const start = $('start'), startTitle = $('startTitle'), startText = $('startText'), samples = $('samples');
+const start = $('start'), startTitle = $('startTitle'), startText = $('startText');
 let topicId = null;
+let count = 0;
 
-// The model's text is untrusted. textContent shows it as plain text, so a reply containing
-// <script> or <img onerror=...> can never run. innerHTML is not used anywhere on this page.
+// textContent and not innerHTML, so HTML inside an answer cannot run
 function add(parent, tag, cls, text) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -99,13 +103,13 @@ function setStatus(text, isError) {
 }
 function setAsk(on) {
   $('q').disabled = $('send').disabled = !on;
-  samples.querySelectorAll('button').forEach(b => { b.disabled = !on; });
 }
 function showStart(title, text) {
   startTitle.textContent = title;
   startText.textContent = text;
-  samples.replaceChildren();
   $('log').replaceChildren(start);
+  count = 0;
+  $('next').textContent = 'Q1';
 }
 async function call(url, options) {
   let r;
@@ -113,55 +117,39 @@ async function call(url, options) {
   catch { throw new Error('Cannot reach the server. Check that it is running, then reload the page.'); }
   const body = await r.json().catch(() => ({}));
   if (r.ok) return body;
-  // FastAPI sends a string for our own errors and a list for validation errors
   throw new Error(typeof body.detail === 'string' ? body.detail
     : body.detail?.[0]?.msg || `The server had a problem (error ${r.status}). Its log shows the cause.`);
 }
 
-/* Open a chapter: the built-in sample or an uploaded file. Both give back a topicId. */
-async function openChapter(name, request, isSample) {
-  setAsk(false);
-  $('file').disabled = true;
-  setStatus(`Reading ${name}`);
-  try {
-    const r = await request();
-    topicId = r.topicId;
-    setStatus(`${name}, ${r.pages} pages`);
-    if (isSample) {
-      showStart('What would you like to learn about sound?', 'Pick a diagram to ask about it, or type your own question below.');
-      for (const it of await call(`/images/${topicId}`)) {
-        const b = add(samples, 'button');
-        b.type = 'button';
-        const img = add(b, 'img');
-        img.alt = '';
-        img.src = it.url;
-        add(b, 'span', '', it.question);
-        b.onclick = () => ask(it.question);
-      }
-    } else {
-      showStart('Your chapter is ready.', 'Type a question about it below.');
-    }
-  } catch (err) {
-    setStatus(err.message, true);
-    if (!topicId) showStart('The chapter could not be opened.', 'Fix the problem shown above, then reload the page or upload a PDF.');
-  }
-  $('file').disabled = false;
-  setAsk(!!topicId);
-}
-$('file').onchange = e => {
+$('file').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
   const data = new FormData();
   data.append('file', file);
   e.target.value = '';  // lets the same file be chosen again
-  openChapter(file.name, () => call('/upload', { method: 'POST', body: data }), false);
+  setAsk(false);
+  $('file').disabled = true;
+  setStatus(`Reading ${file.name}`);
+  try {
+    const r = await call('/upload', { method: 'POST', body: data });
+    topicId = r.topicId;
+    setStatus(`${file.name}, ${r.pages} pages, ${r.chunks} chunks`);
+    showStart('Your chapter is ready.', 'Type a question about it below.');
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+  $('file').disabled = false;
+  setAsk(!!topicId);
 };
 
 async function ask(question) {
   setAsk(false);
   start.remove();
-  const turn = add($('log'), 'article', 'turn column');
+  const turn = add($('log'), 'article', 'turn written');
+  add(turn, 'span', 'side', `Q${++count}`);
   add(turn, 'h2', '', question);
+  add(turn, 'span', 'side ans', 'Ans');
+  $('next').textContent = `Q${count + 1}`;
   const answer = add(turn, 'p', '', 'Reading the chapter...');
   $('log').scrollTop = turn.offsetTop - $('log').offsetTop;
   try {
@@ -194,12 +182,6 @@ $('ask').onsubmit = e => {
   $('q').value = '';
   ask(question);
 };
-
-/* On load: open the first PDF in the samples folder, if there is one. */
-call('/samples').then(names => {
-  if (names.length) return openChapter(names[0], () => call(`/samples/${encodeURIComponent(names[0])}`, { method: 'POST' }), true);
-  showStart('Upload a chapter to begin.', 'Choose a PDF with the link at the top, then ask questions about it.');
-}).catch(err => { setStatus(err.message, true); showStart('The page could not start.', ''); });
 </script>
 </body>
 </html>

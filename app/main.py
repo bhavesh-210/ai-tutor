@@ -1,4 +1,4 @@
-"""The web API: checks the input, calls the other modules, returns JSON or a clear error code."""
+"""API endpoints."""
 import hashlib
 import os
 import tempfile
@@ -19,7 +19,7 @@ _image_vectors = None
 
 
 def image_vectors():
-    """Built on first use, so the server can start even when Ollama is not running yet."""
+    # made on first use, so the server starts even if Ollama is off
     global _image_vectors
     if _image_vectors is None:
         _image_vectors = images.build_image_index(IMAGES)
@@ -28,7 +28,6 @@ def image_vectors():
 
 @app.exception_handler(llm.ModelUnavailable)
 def model_unavailable(_: Request, e: llm.ModelUnavailable):
-    # One handler covers every endpoint. 503 = 'the server is fine, something it needs is not'.
     return JSONResponse({"detail": str(e)}, status_code=503)
 
 
@@ -47,10 +46,17 @@ def home():
     return FileResponse(C.ROOT / "static" / "index.html")
 
 
-def open_chapter(data: bytes) -> dict:
-    """Index a PDF, or reuse the saved index if this exact file was seen before."""
-    # The id is a fingerprint of the file plus the settings that shape the index. The same PDF
-    # gives the same id, so uploading it twice is instant; new settings give a new index.
+# plain def, because embedding is slow and FastAPI runs plain functions in a thread
+@app.post("/upload")
+def upload(file: UploadFile = File(...)):
+    limit = C.MAX_PDF_MB * 1024 * 1024
+    data = file.file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413, f"The PDF is larger than {C.MAX_PDF_MB} MB.")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(400, "This file is not a real PDF.")
+
+    # same file and same settings give the same id, so a second upload is instant
     settings = f"{C.EMBED_MODEL}|{C.CHUNK_WORDS}|{C.OVERLAP_WORDS}|{C.FAKE_MODELS}".encode()
     topic_id = hashlib.sha256(data + settings).hexdigest()[:12]
     topic = store.load(topic_id)
@@ -66,33 +72,6 @@ def open_chapter(data: bytes) -> dict:
         store.save(topic_id, chunks, vectors, pages)
         topic = store.load(topic_id)
     return {"topicId": topic_id, "pages": topic["pages"], "chunks": len(topic["chunks"])}
-
-
-# Plain 'def', not 'async def': embedding takes seconds and would block the event loop.
-# FastAPI runs plain functions in a thread pool, so other users are not frozen meanwhile.
-@app.post("/upload")
-def upload(file: UploadFile = File(...)):
-    limit = C.MAX_PDF_MB * 1024 * 1024
-    data = file.file.read(limit + 1)  # never read more than we would accept
-    if len(data) > limit:
-        raise HTTPException(413, f"The PDF is larger than {C.MAX_PDF_MB} MB.")
-    if not data.startswith(b"%PDF"):  # look at the content; an extension can be renamed
-        raise HTTPException(400, "This file is not a real PDF.")
-
-    return open_chapter(data)
-
-
-@app.get("/samples")
-def list_samples():
-    """PDFs that ship in the samples folder, so the page can be used without uploading."""
-    return sorted(p.name for p in (C.ROOT / "samples").glob("*.pdf"))
-
-
-@app.post("/samples/{name}")
-def open_sample(name: str):
-    if name not in list_samples():  # only names we listed ourselves, so '../' cannot get through
-        raise HTTPException(404, "Unknown sample.")
-    return open_chapter((C.ROOT / "samples" / name).read_bytes())
 
 
 class ChatIn(BaseModel):

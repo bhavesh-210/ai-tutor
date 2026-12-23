@@ -76,16 +76,6 @@ def test_same_pdf_gives_same_topic(topic):
     assert upload(PDF.read_bytes(), "other-name.pdf").json()["topicId"] == topic
 
 
-def test_sample_chapter_opens_like_an_upload(topic):
-    assert "Sound.pdf" in client.get("/samples").json()
-    assert client.post("/samples/Sound.pdf").json()["topicId"] == topic
-
-
-@pytest.mark.parametrize("name", ["missing.pdf", "..%2FREADME.md", "README.md"])
-def test_only_listed_samples_open(name):
-    assert client.post(f"/samples/{name}").status_code == 404
-
-
 # ---- chat
 def ask(topic_id, question):
     return client.post("/chat", json={"topicId": topic_id, "question": question})
