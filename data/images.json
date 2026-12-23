@@ -8,8 +8,7 @@
       "school bell",
       "hammer"
     ],
-    "description": "A school bell struck by a hammer. The metal of the bell vibrates and sends out sound waves in circles.",
-    "question": "How is sound produced by a school bell?"
+    "description": "A school bell struck by a hammer. The metal of the bell vibrates and sends out sound waves in circles."
   },
   {
     "id": "img_002",
@@ -21,8 +20,7 @@
       "plucked",
       "plucking"
     ],
-    "description": "A hand plucking a stretched rubber band, which moves back and forth and produces sound.",
-    "question": "What happens when you pluck a stretched rubber band?"
+    "description": "A hand plucking a stretched rubber band, which moves back and forth and produces sound."
   },
   {
     "id": "img_003",
@@ -34,8 +32,7 @@
       "human voice",
       "speak"
     ],
-    "description": "Air from the lungs passes between the vocal cords and makes them vibrate, producing the human voice.",
-    "question": "How do humans produce voice?"
+    "description": "Air from the lungs passes between the vocal cords and makes them vibrate, producing the human voice."
   },
   {
     "id": "img_004",
@@ -48,8 +45,7 @@
       "flute",
       "drum"
     ],
-    "description": "Chart of the vibrating part of musical instruments: strings of a sitar, air in a flute, membrane of a drum.",
-    "question": "How do vibrating objects like musical instruments make sound?"
+    "description": "Chart of the vibrating part of musical instruments: strings of a sitar, air in a flute, membrane of a drum."
   },
   {
     "id": "img_005",
@@ -62,8 +58,7 @@
       "rarefactions",
       "tuning fork"
     ],
-    "description": "A vibrating tuning fork creating compressions (C) and rarefactions (R) in the air, with the direction of wave propagation.",
-    "question": "What are compressions and rarefactions?"
+    "description": "A vibrating tuning fork creating compressions (C) and rarefactions (R) in the air, with the direction of wave propagation."
   },
   {
     "id": "img_006",
@@ -76,7 +71,6 @@
       "laws of reflection",
       "angle of incidence"
     ],
-    "description": "Two tubes in front of a hard board show that sound is reflected with the angle of incidence i equal to the angle of reflection r.",
-    "question": "What are the laws of reflection of sound?"
+    "description": "Two tubes in front of a hard board show that sound is reflected with the angle of incidence i equal to the angle of reflection r."
   }
 ]
